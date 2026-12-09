@@ -131,7 +131,7 @@ void drawPreview(int ox)
 	const int hh = c.height() / 2;
 	const int pw = hw + S(4 * 2);
 	const int ph = hh + S(4 * 2 + 6 + 4);
-	int x = ox + c.width() - pw - ui::Padding;
+	int x = ox + c.width() - pw - ui::padding();
 	int y = (c.height() - ph) / 2;
 	c.roundRect(x, y, pw, ph, S(4), ui::White);
 	x += S(4);
