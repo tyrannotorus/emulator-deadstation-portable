@@ -10,8 +10,12 @@ A performance-focused PSP emulator supporting local multiplayer and downloadable
 - USB-C / Bluetooth device-to-device co-op play.
 - In-app Recomp store for game mods
 
-# Supported Devices
+# Installation Instructions
 ## Trimui Brick/Hammer
+1. Install Deadstation Portable via the [NextUI](https://github.com/LoveRetro/NextUI) [Pak Store](https://github.com/LoveRetro/nextui-pak-store).
+2. Put PSP games (`.iso`, `.cso`, `.chd` or `.pbp`) in a `/Roms/PlayStation Portable (PSP-DEADSTATION-PORTABLE)/` folder on your SD Card.
+3. No PSP firmware or BIOS is needed.
+## Anbernic Devices (H700 chipsets)
 1. Install Deadstation Portable via the [NextUI](https://github.com/LoveRetro/NextUI) [Pak Store](https://github.com/LoveRetro/nextui-pak-store).
 2. Put PSP games (`.iso`, `.cso`, `.chd` or `.pbp`) in a `/Roms/PlayStation Portable (PSP-DEADSTATION-PORTABLE)/` folder on your SD Card.
 3. No PSP firmware or BIOS is needed.
