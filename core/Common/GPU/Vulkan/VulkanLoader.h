@@ -225,6 +225,9 @@ struct VulkanExtensions {
 
 // Way to do a quick check before even attempting to load.
 
+// Deadstation Portable: a Vulkan driver (an ICD) opened directly in place of the system's loader (libvulkan.so.1), as a
+// loader would open it: the H700's malisx2 (core/deadstation/device.h). Before VulkanLoad; empty for the loader.
+void VulkanUseDriver(const std::string &path);
 bool VulkanLoad(std::string *errorStr);
 void VulkanLoadInstanceFunctions(VkInstance instance, const VulkanExtensions &enabledExtensions, uint32_t vulkanApiVersion);
 void VulkanLoadDeviceFunctions(VkDevice device, const VulkanExtensions &enabledExtensions, uint32_t vulkanApiVersion);

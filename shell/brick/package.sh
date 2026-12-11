@@ -1,14 +1,16 @@
 #!/bin/sh
-# Assemble build-brick/PSP-DEADSTATION-PORTABLE.pak from the Brick build (shell/brick/build.sh), shell/brick/pak and
-# pak.json (at the repository's root, where the Pak Store reads it):
-# the folder NextUI runs for games in Roms/<name> (PSP-DEADSTATION-PORTABLE).
+# Assemble build-brick/PSP-DEADSTATION-PORTABLE.pak from the build (shell/brick/build.sh), the H700's Vulkan driver
+# (shell/h700/build.sh), shell/brick/pak and pak.json (at the repository's root, where the Pak Store reads it):
+# the folder NextUI runs for games in Roms/<name> (PSP-DEADSTATION-PORTABLE), the same on the Brick and the H700.
 set -e
 cd "$(dirname "$0")/../.."
 EXE=build-brick/deadstation/core/deadstation/deadstation-portable
 PAK=build-brick/PSP-DEADSTATION-PORTABLE.pak
 [ -x "$EXE" ] || { echo "package: $EXE missing (shell/brick/build.sh)"; exit 2; }
+VKDRIVER=build-h700/libvulkan_malisx2.so
+[ -f "$VKDRIVER" ] || { echo "package: $VKDRIVER missing (shell/h700/build.sh)"; exit 2; }
 rm -rf "$PAK"
-mkdir -p "$PAK/licenses"
+mkdir -p "$PAK/licenses" "$PAK/lib"
 cp shell/brick/pak/launch.sh pak.json "$PAK/"
 llvm-strip -o "$PAK/deadstation-portable" "$EXE"
 chmod +x "$PAK/launch.sh" "$PAK/deadstation-portable"
@@ -16,12 +18,16 @@ chmod +x "$PAK/launch.sh" "$PAK/deadstation-portable"
 cp -r core/assets "$PAK/assets"
 cp LICENSE "$PAK/licenses/PPSSPP-GPL-2.0.txt"
 cp ffmpeg/COPYING.LGPLv2.1 "$PAK/licenses/FFmpeg-LGPL-2.1.txt"
+# the H700's Vulkan driver (core/deadstation/device.cpp names it there): malisx2 on Mesa's sources
+cp "$VKDRIVER" "$PAK/lib/libvulkan_malisx2.so"
+cp malisx2/LICENSE "$PAK/licenses/malisx2-MIT.txt"
+cp mesa/docs/license.rst "$PAK/licenses/mesa-license.rst"
 # the menu's font, in the binary
 cp ui/fonts/NotoSans-OFL.txt "$PAK/licenses/NotoSans-OFL-1.1.txt"
 cp ui/LICENSE "$PAK/licenses/deadui-MIT.txt"
 echo "package: $PAK ($(du -sh "$PAK" | cut -f1))"
 # the release's file (pak.json release_filename): the pak's contents at the zip's root, as the Pak Store
-# unpacks it into Emus/tg5040/PSP-DEADSTATION-PORTABLE.pak/, in a fixed order
+# unpacks it into Emus/<platform>/PSP-DEADSTATION-PORTABLE.pak/ (tg5040 or h700), in a fixed order
 rm -f "$PAK.zip"
 python3 - "$PAK" "$PAK.zip" <<'EOF2'
 import os, sys, zipfile

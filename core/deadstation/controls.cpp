@@ -1,5 +1,6 @@
 #include "controls.h"
 #include "dead_ui.h"
+#include "device.h"
 
 #include "Core/HLE/sceCtrl.h"
 
@@ -17,7 +18,7 @@ namespace deadstation::controls
 namespace
 {
 
-// the Brick's buttons as SDL numbers them
+// the Brick's buttons as SDL numbers them; an H700's the same, its L3 and R3 the Brick's FN1 and FN2
 enum : int { PadB = 0, PadA = 1, PadY = 2, PadX = 3, PadL1 = 4, PadR1 = 5, PadSelect = 6, PadStart = 7,
 	PadFn1 = 9, PadFn2 = 10, PadMinus = 13, PadPlus = 14 };
 // The stick, where there is one (the Brick Pro's): NextUI's AXIS_LX and AXIS_LY, about ±30000, down positive. The Brick
@@ -164,8 +165,8 @@ std::string inputName(int input)
 	case PadSelect: return "SELECT";
 	case PadStart: return "START";
 	case MenuButton: return "MENU";
-	case PadFn1: return "FN1";
-	case PadFn2: return "FN2";
+	case PadFn1: return device::h700() ? "L3" : "FN1";
+	case PadFn2: return device::h700() ? "R3" : "FN2";
 	case PadMinus: return "MINUS";
 	case PadPlus: return "PLUS";
 	case HatUp: return "UP";

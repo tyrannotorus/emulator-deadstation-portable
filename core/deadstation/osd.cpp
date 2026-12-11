@@ -115,7 +115,9 @@ void frame(bool showFps)
 	shownMessage = all;
 
 	const int maxWidth = (int)screen->Width();
-	const bool panelSize = maxWidth > 640;
+	// the panel's size of label on the Brick's 960-wide page at 2x (its 480 at 1x is scaled up 2.1 times); an H700's page is
+	// the screen's own (at most 720), shown as it is
+	const bool panelSize = maxWidth > 720;
 	std::vector<Panel::Corner> corners;
 	int bottom = 0;
 	const auto add = [&](const std::string& line) {

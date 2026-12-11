@@ -1,7 +1,8 @@
-// The Brick's controls (trimui_inputd's Xbox 360 pad through SDL's joystick API) and what each does:
-// the PSP's buttons and the emulator's own functions, remapped in Options > Controls and kept in
-// <home>/controls.cfg. MENU is always the menu. A stick, where there is one (the Brick Pro's), is the PSP's nub; the Brick
-// has none. Swapped (SwapDpad), the d-pad is the nub and the stick the d-pad, as PPSSPP's AxisSwap: remembered for each game.
+// The handheld's controls (the Brick's trimui_inputd Xbox 360 pad, an H700's ANBERNIC-keys, through SDL's joystick API, which
+// numbers both alike) and what each does: the PSP's buttons and the emulator's own functions, remapped in Options > Controls
+// and kept in <home>/controls.cfg. MENU is always the menu. A stick, where there is one (the Brick Pro's, the RG40XXH's
+// left), is the PSP's nub; the Brick and the RG SP have none. Swapped (SwapDpad), the d-pad is the nub and the stick the
+// d-pad, as PPSSPP's AxisSwap: remembered for each game.
 #pragma once
 #include <SDL.h>
 

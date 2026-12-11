@@ -7,8 +7,9 @@
 #include <thread>
 #include <mutex>
 #include <unistd.h>
-// Deadstation Portable: PPSSPP's emulation run on the Brick, with the shared menu (ui/). The picture goes through Vulkan
-// into fb0's pages (panel.h); SDL2 reads the pad and plays the sound; nothing else of SDL runs (its video would take fb0).
+// Deadstation Portable: PPSSPP's emulation run on the Brick and the Anbernic H700 handhelds (device.h), with the shared menu
+// (ui/). The picture goes through Vulkan into fb0's pages (panel.h); SDL2 reads the pad and plays the sound; nothing else of
+// SDL runs (its video would take fb0).
 //   deadstation-portable <game>        an .iso, .cso, .chd or .pbp
 // Environment (launch.sh): DEADSTATION_PORTABLE_HOME (settings, saves, save states), DEADSTATION_PORTABLE_ROM (the file NextUI
 // started, for the menu's title).
@@ -19,6 +20,7 @@
 #include "clock.h"
 #include "controls.h"
 #include "dead_ui.h"
+#include "device.h"
 #include "log.h"
 #include "menu.h"
 #include "osd.h"
@@ -103,20 +105,31 @@ void OnScreenDisplay::Show(OSDType type, std::string_view text, std::string_view
 namespace
 {
 
-constexpr int PageWidth = 480;	// at 1x; its height is 4:3 of that: the display engine scales it to the panel
+constexpr int PageWidth = 480;	// the Brick's at 1x; its height is 4:3 of that: the display engine scales it to the panel
 
 std::atomic<bool> quit { false };
 std::atomic<bool> shotWanted { false };		// SIGUSR1 (tests)
 SDL_Joystick *joystick = nullptr;
 
 // Vulkan, drawing into the panel's pages
-class BrickGraphics : public GraphicsContext
+class PanelGraphics : public GraphicsContext
 {
 public:
 	bool init(int resolution, std::string& error)
 	{
 		init_glslang();
 		std::string loadError;
+		// the H700's driver opened directly, in place of a loader (the system has none)
+		if (device::h700())
+		{
+			const std::string driver = device::vulkanDriver();
+			if (driver.empty())
+			{
+				error = "Vulkan: the driver's path is not known";
+				return false;
+			}
+			VulkanUseDriver(driver);
+		}
 		if (!VulkanLoad(&loadError))
 		{
 			error = "Vulkan: " + loadError;
@@ -200,7 +213,7 @@ private:
 	VulkanContext *vulkan = nullptr;
 	Draw::DrawContext *draw = nullptr;
 };
-BrickGraphics graphics;
+PanelGraphics graphics;
 
 // the disc's id as the PSP has it (UMD_DATA.BIN at the root of the disc, ULUS-10000|...): what a recomp module names
 std::string pspDiscId(const std::string& path)
@@ -410,7 +423,8 @@ void afterMenu(bool& showFps, bool& failed)
 		}
 		gpu->NotifyDisplayResized();
 		gpu->NotifyRenderResized();
-		graphics.panel.matchRate();
+		if (graphics.panel.matchRate())
+			__DisplaySetPanelRate(graphics.panel.matchedRate());
 		osd::again();
 	}
 	gpu->NotifyConfigChanged();
@@ -420,6 +434,8 @@ void afterMenu(bool& showFps, bool& failed)
 
 int main(int argc, char **argv)
 {
+	// the handheld, from NextUI's $PLATFORM: any other ends it here
+	device::kind();
 	if (argc == 2 && strcmp(argv[1], "--restore-panel") == 0)
 	{
 		Panel::restoreLeftRate();
@@ -435,7 +451,7 @@ int main(int argc, char **argv)
 	const std::string rom = romEnv != nullptr && *romEnv != '\0' ? romEnv : game;
 	const char *homeEnv = getenv("DEADSTATION_PORTABLE_HOME");
 	const std::string home = homeEnv != nullptr ? homeEnv : ".";
-	DS_LOG("%s, game %s", DEADSTATION_VERSION, game.c_str());
+	DS_LOG("%s on %s, game %s", DEADSTATION_VERSION, device::platformName(), game.c_str());
 	// the game's own settings and controls, by its disc id (games/<id>.cfg, games/<id>.controls.cfg), before either is read
 	const std::string discId = pspDiscId(game);
 	DS_LOG("disc %s", discId.empty() ? "(no id)" : discId.c_str());
@@ -447,7 +463,7 @@ int main(int argc, char **argv)
 	recomp::tidy();
 	if (recomp::get("app.version") != DEADSTATION_APP_VERSION)
 		recomp::set("app.version", DEADSTATION_APP_VERSION);
-	recomp::runChosen(game, [] {
+	recomp::runChosen(game, menu::hostedPages([] {
 		menu::openHostedControls(
 				[] {
 					if (SDL_Init(SDL_INIT_JOYSTICK) != 0)
@@ -466,7 +482,7 @@ int main(int argc, char **argv)
 					SDL_Quit();
 				},
 				padEvents);
-	});
+	}));
 
 	signal(SIGTERM, [](int) { quit = true; });
 	signal(SIGUSR1, [](int) { shotWanted = true; });
@@ -656,7 +672,7 @@ int main(int argc, char **argv)
 	g_Config.bTextureBackoffCache = PSP_CoreParameter().compat.flags().LazyTextureHash;
 	coreState = CORE_RUNNING_CPU;
 	if (panel.matchRate())
-		__DisplaySetPanelRate(Panel::GameHz);
+		__DisplaySetPanelRate(panel.matchedRate());
 	audio::start();
 
 	Draw::DrawContext *draw = graphics.GetDrawContext();
@@ -898,7 +914,7 @@ int main(int argc, char **argv)
 						brickKhz = 0;
 					fclose(f);
 				}
-				DS_LOG("perf: %.1f game frames/s (of %.1f vblanks/s), %.1f shown, %u host frames, worst %.1f ms, sound level %u, loudest sample %u, %u underruns, %u dropped, %u held, PSP CPU %d MHz, the game made %.1f frames/s, Brick CPU %d MHz",
+				DS_LOG("perf: %.1f game frames/s (of %.1f vblanks/s), %.1f shown, %u host frames, worst %.1f ms, sound level %u, loudest sample %u, %u underruns, %u dropped, %u held, PSP CPU %d MHz, the game made %.1f frames/s, host CPU %d MHz",
 						(flips - flipsFrom) / span, (vblanks - vblanksFrom) / span, (double)(shown - shownFrom) / span, perfFrames, runWorst * 1000.0,
 						audio::level(), audio::takeLoudest(), audio::takeUnderruns(), audio::takeDropped(), (unsigned)(held - heldFrom), CoreTiming::GetClockFrequencyHz() / 1000000,
 						(gpuStats.numFlips - madeFrom) / span, brickKhz / 1000);

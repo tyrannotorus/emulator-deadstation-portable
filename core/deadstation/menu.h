@@ -3,6 +3,8 @@
 // pictures (fb0 in NextUI's mode). The game is held while it is open; everything runs on the main thread, where the
 // pad is read too.
 #pragma once
+#include "ui.h"
+
 #include <functional>
 #include <string>
 #include <utility>
@@ -41,8 +43,11 @@ bool saveSlot();
 bool slotExists();
 bool loadSlot();
 
-// the emulator's Controls, from a hosted recomp module's Options: the pad opened only while that page is up, its presses
-// read with events (input number, pressed)
+// In a recomp module's host, whose menu is open with no emulator: Options' own rows with the emulator picked
+// (deadui::recomp::runChosen), controls opening Controls
+std::vector<deadui::ui::Item> hostedPages(std::function<void()> controls);
+// there: the emulator's Controls, the pad opened only while that page is up, its presses read with events (input number,
+// pressed)
 void openHostedControls(std::function<bool()> openPad, std::function<void()> closePad,
 		std::function<std::vector<std::pair<int, bool>>()> events);
 

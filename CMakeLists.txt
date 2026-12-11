@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
-# Deadstation Portable: PPSSPP's emulation (core/) for the TrimUI Brick (NextUI, tg5040). Brick only: build with
-# shell/brick/build.sh, which passes ui/toolchain/tg5040.cmake as the toolchain file.
+# Deadstation Portable: PPSSPP's emulation (core/) for NextUI's aarch64 handhelds: the TrimUI Brick (tg5040) and the Anbernic
+# H700 ones (h700), one binary for both (core/deadstation/device.h). Build with shell/brick/build.sh, which passes
+# ui/toolchain/tg5040.cmake as the toolchain file; the H700's Vulkan driver with shell/h700/build.sh.
 project(deadstation-portable VERSION 1.3.2 LANGUAGES C CXX ASM)
 
 # The Brick's four Cortex-A53 are r0p4 (/proc/cpuinfo): Arm's errata 835769 (multiply-accumulate, fixed by the compiler)
@@ -72,12 +73,13 @@ find_library(DEADSTATION_FREETYPE NAMES libfreetype.so REQUIRED)
 add_library(freetype SHARED IMPORTED)
 set_target_properties(freetype PROPERTIES IMPORTED_LOCATION ${DEADSTATION_FREETYPE}
 		INTERFACE_INCLUDE_DIRECTORIES ${CMAKE_SYSROOT}/usr/include/freetype2)
-if(NOT DEADSTATION_CURL_INCLUDE OR NOT DEADSTATION_CURL_LIBRARY)
-	message(FATAL_ERROR "DEADSTATION_CURL_INCLUDE / DEADSTATION_CURL_LIBRARY: libcurl's headers and the device's libcurl.so.4")
+# curl: its headers only; the library is opened at run time (core/deadstation/curl.cpp), being on the Brick but not on the
+# H700 handhelds. CURL::libcurl stands for the headers in DeadUI's build too.
+if(NOT DEADSTATION_CURL_INCLUDE)
+	message(FATAL_ERROR "DEADSTATION_CURL_INCLUDE: libcurl's headers")
 endif()
-add_library(CURL::libcurl SHARED IMPORTED)
-set_target_properties(CURL::libcurl PROPERTIES IMPORTED_LOCATION ${DEADSTATION_CURL_LIBRARY}
-		INTERFACE_INCLUDE_DIRECTORIES ${DEADSTATION_CURL_INCLUDE})
+add_library(CURL::libcurl INTERFACE IMPORTED)
+set_target_properties(CURL::libcurl PROPERTIES INTERFACE_INCLUDE_DIRECTORIES ${DEADSTATION_CURL_INCLUDE})
 set(DEADUI_APP_NAME "Deadstation Portable")
 set(DEADUI_HOME_ENV DEADSTATION_PORTABLE_HOME)
 set(DEADUI_ROM_ENV DEADSTATION_PORTABLE_ROM)

@@ -258,7 +258,44 @@ static PFN_vkVoidFunction LoadDeviceFuncCore(VkDevice device, const char *name, 
 #define LOAD_GLOBAL_FUNC(x) x = (PFN_ ## x)dlsym(vulkanLibrary, #x); if (!x) {INFO_LOG(Log::G3D,"Missing (global): %s", #x);}
 #define LOAD_GLOBAL_FUNC_LOCAL(lib, x) (PFN_ ## x)dlsym(lib, #x);
 
+// Deadstation Portable: the driver opened directly (VulkanUseDriver), and its entry point, through which its global functions
+// are found too (an ICD need export no others)
+static std::string driverPath;
+static PFN_vkGetInstanceProcAddr driverGetInstanceProcAddr;
+
+void VulkanUseDriver(const std::string &path) {
+	driverPath = path;
+}
+
+static VulkanLibraryHandle VulkanLoadDriver(std::string *errorString) {
+	void *lib = dlopen(driverPath.c_str(), RTLD_NOW | RTLD_LOCAL);
+	if (!lib) {
+		const char *why = dlerror();
+		*errorString = driverPath + ": " + (why ? why : "not opened");
+		return nullptr;
+	}
+	typedef VkResult (VKAPI_PTR *PFN_Negotiate)(uint32_t *);
+	PFN_Negotiate negotiate = (PFN_Negotiate)dlsym(lib, "vk_icdNegotiateLoaderICDInterfaceVersion");
+	driverGetInstanceProcAddr = (PFN_vkGetInstanceProcAddr)dlsym(lib, "vk_icdGetInstanceProcAddr");
+	if (!negotiate || !driverGetInstanceProcAddr) {
+		*errorString = driverPath + " is not a Vulkan driver";
+		dlclose(lib);
+		return nullptr;
+	}
+	// the loader-driver interface's version 5, as the Khronos loader asks
+	uint32_t version = 5;
+	if (negotiate(&version) != VK_SUCCESS) {
+		*errorString = driverPath + " refused the loader interface";
+		dlclose(lib);
+		return nullptr;
+	}
+	NOTICE_LOG(Log::G3D, "Vulkan: %s, loader interface %u", driverPath.c_str(), version);
+	return lib;
+}
+
 static VulkanLibraryHandle VulkanLoadLibrary(std::string *errorString) {
+	if (!driverPath.empty())
+		return VulkanLoadDriver(errorString);
 	void *lib = dlopen("libvulkan.so.1", RTLD_NOW | RTLD_LOCAL);
 	if (!lib) {
 		*errorString = "No libvulkan.so.1";
@@ -282,15 +319,27 @@ bool VulkanLoad(std::string *errorStr) {
 		}
 	}
 
-	LOAD_GLOBAL_FUNC(vkCreateInstance);
-	LOAD_GLOBAL_FUNC(vkGetInstanceProcAddr);
-	LOAD_GLOBAL_FUNC(vkGetDeviceProcAddr);
+	if (!driverPath.empty()) {
+		// a driver's globals from its entry point; vkGetDeviceProcAddr with the instance (VulkanLoadInstanceFunctions)
+#define LOAD_DRIVER_GLOBAL(x) x = (PFN_ ## x)driverGetInstanceProcAddr(VK_NULL_HANDLE, #x); if (!x) {INFO_LOG(Log::G3D,"Missing (global): %s", #x);}
+		vkGetInstanceProcAddr = driverGetInstanceProcAddr;
+		vkGetDeviceProcAddr = nullptr;
+		LOAD_DRIVER_GLOBAL(vkCreateInstance);
+		LOAD_DRIVER_GLOBAL(vkEnumerateInstanceVersion);
+		LOAD_DRIVER_GLOBAL(vkEnumerateInstanceExtensionProperties);
+		LOAD_DRIVER_GLOBAL(vkEnumerateInstanceLayerProperties);
+#undef LOAD_DRIVER_GLOBAL
+	} else {
+		LOAD_GLOBAL_FUNC(vkCreateInstance);
+		LOAD_GLOBAL_FUNC(vkGetInstanceProcAddr);
+		LOAD_GLOBAL_FUNC(vkGetDeviceProcAddr);
 
-	LOAD_GLOBAL_FUNC(vkEnumerateInstanceVersion);
-	LOAD_GLOBAL_FUNC(vkEnumerateInstanceExtensionProperties);
-	LOAD_GLOBAL_FUNC(vkEnumerateInstanceLayerProperties);
+		LOAD_GLOBAL_FUNC(vkEnumerateInstanceVersion);
+		LOAD_GLOBAL_FUNC(vkEnumerateInstanceExtensionProperties);
+		LOAD_GLOBAL_FUNC(vkEnumerateInstanceLayerProperties);
+	}
 
-	if (vkCreateInstance && vkGetInstanceProcAddr && vkGetDeviceProcAddr && vkEnumerateInstanceExtensionProperties && vkEnumerateInstanceLayerProperties) {
+	if (vkCreateInstance && vkGetInstanceProcAddr && (vkGetDeviceProcAddr || !driverPath.empty()) && vkEnumerateInstanceExtensionProperties && vkEnumerateInstanceLayerProperties) {
 		INFO_LOG(Log::G3D, "VulkanLoad: Base functions loaded.");
 		// NOTE: It's ok if vkEnumerateInstanceVersion is missing.
 		return true;
@@ -305,6 +354,10 @@ bool VulkanLoad(std::string *errorStr) {
 void VulkanLoadInstanceFunctions(VkInstance instance, const VulkanExtensions &enabledExtensions, uint32_t vulkanInstanceApiVersion) {
 	INFO_LOG(Log::G3D, "Loading Vulkan instance functions. Instance API version: %08x (%d.%d.%d)", vulkanInstanceApiVersion, VK_API_VERSION_MAJOR(vulkanInstanceApiVersion), VK_API_VERSION_MINOR(vulkanInstanceApiVersion), VK_API_VERSION_PATCH(vulkanInstanceApiVersion));
 	// OK, let's use the above functions to get the rest.
+	// Deadstation Portable: a driver opened directly gives vkGetDeviceProcAddr only with an instance (VulkanUseDriver)
+	if (!vkGetDeviceProcAddr) {
+		LOAD_INSTANCE_FUNC(instance, vkGetDeviceProcAddr);
+	}
 	LOAD_INSTANCE_FUNC(instance, vkDestroyInstance);
 	LOAD_INSTANCE_FUNC(instance, vkEnumeratePhysicalDevices);
 	LOAD_INSTANCE_FUNC(instance, vkGetPhysicalDeviceFeatures);

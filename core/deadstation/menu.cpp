@@ -1,6 +1,7 @@
 #include "menu.h"
 #include "controls.h"
 #include "dead_ui.h"
+#include "device.h"
 #include "log.h"
 #include "settings.h"
 #include "states.h"
@@ -178,6 +179,14 @@ bool loadState()
 	return true;
 }
 
+// Options' own rows, under the settings pages (ui::Host::pages): Controls, and Local Multiplayer, not there yet
+std::vector<Item> ownPages(std::function<void()> controls)
+{
+	return { entry("Controls", "", std::move(controls)),
+		entry("Local Multiplayer", device::h700() ? "Two players on two handhelds." : "Two players on two Bricks.",
+			[] { ui::message("Local Multiplayer is not available yet."); }) };
+}
+
 // the main page's Save and Load, on the slot picked with Left/Right, its saved state beside them
 ui::Host host()
 {
@@ -206,8 +215,7 @@ ui::Host host()
 	host.emulatorSettings = settings::store();
 	if (options::hasGame())
 		host.saveAsDefault = options::saveAsDefault;
-	host.controls = [] { ui::push(bindingsScreen()); };
-	host.localMultiplayer = [] { ui::message("Local Multiplayer is not available yet."); };
+	host.pages = ownPages([] { ui::push(bindingsScreen()); });
 	return host;
 }
 
@@ -362,6 +370,11 @@ bool saveSlot()
 bool slotExists()
 {
 	return states::exists(st.slot);
+}
+
+std::vector<ui::Item> hostedPages(std::function<void()> controls)
+{
+	return ownPages(std::move(controls));
 }
 
 void openHostedControls(std::function<bool()> openPad, std::function<void()> closePad,
