@@ -7,8 +7,8 @@
 # shell/h700/mali_wsi_headless.c: no GBM or libdrm (the H700's system has neither) and no display.
 # Needs:
 #  - the tg5040 toolchain (ui/toolchain/toolchain.sh), in TG5040_ROOT or build-brick/toolchain
-#  - clang, lld, llvm-ar, rustc >= 1.85 with the aarch64-unknown-linux-gnu target (Arch: rust-aarch64-gnu),
-#    bindgen (>= 0.71.1, not 0.72.0, 0.73.0 or 0.73.1) with libclang 22 (Arch: clang22; LIBCLANG22): bindgen 0.73.2
+#  - clang, lld, llvm-ar, rustc >= 1.85 with the aarch64-unknown-linux-gnu target,
+#    bindgen (>= 0.71.1, not 0.72.0, 0.73.0 or 0.73.1) with libclang 22 (LIBCLANG22: its lib folder): bindgen 0.73.2
 #    on libclang 23 makes glibc's size_t an opaque array in kraid's bindings and kraid does not compile),
 #    meson >= 1.7, ninja, Python 3 with mako and PyYAML
 #  - the submodules malisx2 and mesa (the commit malisx2's meson.build names)
@@ -22,9 +22,9 @@ TC=${TG5040_ROOT:-$PWD/build-brick/toolchain}
 [ -d mesa/src/panfrost ] || { echo "h700: mesa is empty (git submodule update --init mesa)"; exit 2; }
 rustc --print target-libdir --target aarch64-unknown-linux-gnu > /dev/null 2>&1 &&
     [ -d "$(rustc --print target-libdir --target aarch64-unknown-linux-gnu)" ] ||
-    { echo "h700: rustc has no aarch64-unknown-linux-gnu target (Arch: rust-aarch64-gnu)"; exit 2; }
+    { echo "h700: rustc has no aarch64-unknown-linux-gnu target"; exit 2; }
 LIBCLANG22=${LIBCLANG22:-/usr/lib/llvm22/lib}
-[ -f "$LIBCLANG22/libclang.so" ] || { echo "h700: no libclang 22 at $LIBCLANG22 (Arch: clang22)"; exit 2; }
+[ -f "$LIBCLANG22/libclang.so" ] || { echo "h700: no libclang 22 at $LIBCLANG22 (LIBCLANG22: its lib folder)"; exit 2; }
 export LIBCLANG_PATH="$LIBCLANG22"
 O=build-h700
 SRC=$O/malisx2-src
