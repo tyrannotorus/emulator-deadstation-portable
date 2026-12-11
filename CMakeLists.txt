@@ -73,13 +73,17 @@ find_library(DEADSTATION_FREETYPE NAMES libfreetype.so REQUIRED)
 add_library(freetype SHARED IMPORTED)
 set_target_properties(freetype PROPERTIES IMPORTED_LOCATION ${DEADSTATION_FREETYPE}
 		INTERFACE_INCLUDE_DIRECTORIES ${CMAKE_SYSROOT}/usr/include/freetype2)
-# curl: its headers only; the library is opened at run time (core/deadstation/curl.cpp), being on the Brick but not on the
-# H700 handhelds. CURL::libcurl stands for the headers in DeadUI's build too.
-if(NOT DEADSTATION_CURL_INCLUDE)
-	message(FATAL_ERROR "DEADSTATION_CURL_INCLUDE: libcurl's headers")
+# curl over Mbed TLS, for downloads (the Recomp Store): static, built by shell/brick/build.sh from core/ext/curl and
+# core/ext/mbedtls into DEADSTATION_NET_PREFIX, the same on every device. CURL::libcurl stands for them in DeadUI's build too.
+if(NOT DEADSTATION_NET_PREFIX)
+	message(FATAL_ERROR "DEADSTATION_NET_PREFIX: where shell/brick/build.sh installed curl and Mbed TLS")
 endif()
-add_library(CURL::libcurl INTERFACE IMPORTED)
-set_target_properties(CURL::libcurl PROPERTIES INTERFACE_INCLUDE_DIRECTORIES ${DEADSTATION_CURL_INCLUDE})
+add_library(CURL::libcurl STATIC IMPORTED)
+set_target_properties(CURL::libcurl PROPERTIES
+	IMPORTED_LOCATION "${DEADSTATION_NET_PREFIX}/lib/libcurl.a"
+	INTERFACE_INCLUDE_DIRECTORIES "${DEADSTATION_NET_PREFIX}/include"
+	INTERFACE_COMPILE_DEFINITIONS CURL_STATICLIB
+	INTERFACE_LINK_LIBRARIES "${DEADSTATION_NET_PREFIX}/lib/libmbedtls.a;${DEADSTATION_NET_PREFIX}/lib/libmbedx509.a;${DEADSTATION_NET_PREFIX}/lib/libtfpsacrypto.a;pthread")
 set(DEADUI_APP_NAME "Deadstation Portable")
 set(DEADUI_HOME_ENV DEADSTATION_PORTABLE_HOME)
 set(DEADUI_ROM_ENV DEADSTATION_PORTABLE_ROM)
