@@ -179,12 +179,14 @@ bool loadState()
 	return true;
 }
 
-// Options' own rows, under the settings pages (ui::Host::pages): Controls, and Local Multiplayer, not there yet
+// Options' own rows, under the settings pages (ui::Host::pages): Controls, and Local Multiplayer, not there yet (greyed
+// on an H700 handheld for now, as in Deadcast)
 std::vector<Item> ownPages(std::function<void()> controls)
 {
-	return { entry("Controls", "", std::move(controls)),
-		entry("Local Multiplayer", device::h700() ? "Two players on two handhelds." : "Two players on two Bricks.",
-			[] { ui::message("Local Multiplayer is not available yet."); }) };
+	Item localMultiplayer = entry("Local Multiplayer", "Two players on two Bricks.",
+			[] { ui::message("Local Multiplayer is not available yet."); });
+	localMultiplayer.available = [] { return !device::h700(); };
+	return { entry("Controls", "", std::move(controls)), std::move(localMultiplayer) };
 }
 
 // the main page's Save and Load, on the slot picked with Left/Right, its saved state beside them
