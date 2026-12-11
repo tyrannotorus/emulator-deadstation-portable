@@ -265,6 +265,7 @@ public:
 	VKRRenderPass *GetRenderPass(const RPKey &key);
 
 	bool GetRenderPassKey(VKRRenderPass *passToFind, RPKey *outKey) const {
+		std::lock_guard<std::mutex> guard(renderPassesLock_);
 		bool found = false;
 		renderPasses_.Iterate([passToFind, &found, outKey](const RPKey &rpkey, const VKRRenderPass *pass) {
 			if (pass == passToFind) {
@@ -318,6 +319,9 @@ private:
 	// Renderpasses, all combinations of preserving or clearing or dont-care-ing fb contents.
 	// Each VKRRenderPass contains all compatibility classes (which attachments they have, etc).
 	DenseHashMap<RPKey, VKRRenderPass *> renderPasses_;
+	// Deadstation Portable: passes are got on the emulator's thread and on the render thread, whose PreprocessSteps makes
+	// load and store actions of its own (so new keys there too)
+	mutable std::mutex renderPassesLock_;
 
 	// Readback buffer. Currently we only support synchronous readback, so we only really need one.
 	// We size it generously.
