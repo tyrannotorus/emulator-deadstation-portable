@@ -47,9 +47,10 @@ void open(SDL_Joystick *joystick);
 bool pressed(int input);
 bool held(Function f);
 
-// the d-pad as the nub, for this game
+// the d-pad as the nub, for this game (<home>/<rom>.dpad): the Swap D-Pad control's, and Options > Emulator's D-Pad
 void setGame(const std::string& romPath);
 bool dpadIsNub();
+void setDpad(bool nub);
 void toggleDpad();
 
 // the PSP's buttons and nub now, to the game

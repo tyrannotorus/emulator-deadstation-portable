@@ -10,6 +10,9 @@ namespace deadstation::settings
 
 // the game played, by its disc id (UMD_DATA.BIN), before the first apply(); none: every change is a default
 void setGame(const std::string& discId);
+// Emulator's rows for the game the emulator plays, not a module's (whose Options has neither): D-Pad, the d-pad as the PSP's
+// d-pad or its nub (controls.h's, which the Swap D-Pad control turns), then the game's own; after controls::setGame()
+void addGameRows();
 // the game's values, else the defaults, into g_Config: at the start, and when the menu closes
 void apply();
 bool showFps();

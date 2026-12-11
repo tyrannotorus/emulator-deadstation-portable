@@ -30,7 +30,7 @@ const std::vector<Control> Controls {
 	{ Cross, "Cross", "" }, { Circle, "Circle", "" }, { Square, "Square", "" }, { Triangle, "Triangle", "" },
 	{ L, "L", "" }, { R, "R", "" },
 	{ Select, "Select", "" }, { Start, "Start", "" },
-	{ SwapDpad, "Swap D-Pad", "Swaps the d-pad between the PSP's d-pad and its analog nub, for this game. A stick, if there is one, takes the other." },
+	{ SwapDpad, "Swap D-Pad", "Swaps D-pad and analog." },
 	{ SaveState, "Save State", "Saves the game in the slot picked last." },
 	{ LoadState, "Load State", "Loads the game from the slot picked last." },
 	{ Screenshot, "Screenshot", "Saves a picture of the screen in Screenshots." },
@@ -235,13 +235,18 @@ bool dpadIsNub()
 	return swapped;
 }
 
-void toggleDpad()
+void setDpad(bool nub)
 {
-	swapped = !swapped;
+	swapped = nub;
 	if (swapped)
 		std::ofstream(swapFile) << "nub\n";
 	else
 		std::remove(swapFile.c_str());
+}
+
+void toggleDpad()
+{
+	setDpad(!swapped);
 }
 
 void update()

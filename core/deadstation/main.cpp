@@ -594,6 +594,7 @@ int main(int argc, char **argv)
 	controls::load();
 	controls::setGame(rom);
 	states::setGame(rom);
+	settings::addGameRows();
 
 	// what the emulation needs around it
 	static bool logging = true;
@@ -748,7 +749,7 @@ int main(int argc, char **argv)
 			else if (code == controls::binding(controls::SwapDpad))
 			{
 				controls::toggleDpad();
-				osd::notify(controls::dpadIsNub() ? "D-pad: analog nub" : "D-pad: d-pad", 1500);
+				osd::notify(controls::dpadIsNub() ? "D-Pad: Analog" : "D-Pad: D-Pad", 1500);
 			}
 			else if (code == controls::binding(controls::SaveState))
 			{

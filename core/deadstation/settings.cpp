@@ -1,5 +1,6 @@
 #include "settings.h"
 #include "clock.h"
+#include "controls.h"
 #include "log.h"
 
 #include "Core/Config.h"
@@ -53,12 +54,25 @@ int fileValue(const char *section, const char *key)
 
 bool chainsOfOlympus = false;	// the game played has God of War's own rows
 
+// D-Pad: kept by controls (<rom>.dpad), not in the game's file; never a default
+bool isDpad(const options::Setting& setting)
+{
+	return strcmp(setting.section, "game") == 0 && strcmp(setting.key, "Dpad") == 0;
+}
+
 }	// namespace
 
 void setGame(const std::string& discId)
 {
 	options::setGame(discId);
 	chainsOfOlympus = isChainsOfOlympus(discId);
+}
+
+void addGameRows()
+{
+	options::addGameSettings("Emulator", {
+		{ "game", "Dpad", "D-Pad", "D-pad or analog nub.", { { "D-Pad", 0 }, { "Analog", 1 } }, false, 0 },
+	});
 	if (chainsOfOlympus)
 		options::addGameSettings("Emulator", {
 			{ "game", "FrameRate", "Frame Rate", "The game's frame rate.", { { "30", 30 }, { "60", 60 } }, false, 60 },
@@ -115,8 +129,13 @@ options::Store store()
 {
 	options::Store game = options::game();
 	return {
-		game.get,
+		[game](const options::Setting& setting) { return isDpad(setting) ? (int)controls::dpadIsNub() : game.get(setting); },
 		[game](const options::Setting& setting, int v) {
+			if (isDpad(setting))
+			{
+				controls::setDpad(v != 0);
+				return;
+			}
 			game.set(setting, v);
 			pending |= setting.key == row("video", "Resolution").key ? Resolution : Other;
 		},
