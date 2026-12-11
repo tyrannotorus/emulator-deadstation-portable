@@ -18,6 +18,8 @@ A performance-focused PSP emulator supporting local multiplayer and downloadable
 
 # Credits
 - [PPSSPP](https://github.com/hrydgard/ppsspp): the emulator Deadstation Portable is built from.
+- [malisx2](https://github.com/bmdhacks/malisx2): the Vulkan driver on the H700 handhelds, made for [ARMSX2](https://github.com/ARMSX2/ARMSX2).
+- [Mesa](https://mesa3d.org), through [armsx2-turnip](https://github.com/bmdhacks/armsx2-turnip): the shader compiler and Vulkan runtime malisx2 is built on.
 
 ---
 
