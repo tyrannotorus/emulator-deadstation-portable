@@ -12,7 +12,8 @@
 // SDL runs (its video would take fb0).
 //   deadstation-portable <game>        an .iso, .cso, .chd or .pbp
 // Environment (launch.sh): DEADSTATION_PORTABLE_HOME (settings, saves, save states), DEADSTATION_PORTABLE_ROM (the file NextUI
-// started, for the menu's title).
+// started, for the menu's title). Set here for a recomp module: DEADSTATION_PORTABLE_VULKAN_DRIVER (an H700's driver, the one
+// opened here).
 // Tests: DEADSTATION_PORTABLE_STATE=<file> loads that save state once the game is running; DEADSTATION_PORTABLE_PERF=1 logs a
 // perf line a second; DEADSTATION_PORTABLE_RESOLUTION=1|2, DEADSTATION_PORTABLE_PICTURE=0|1|2 (settings.cpp); _PROF (profiler.h);
 // _SHOT_AT a picture at a moment of the game's clock; SIGUSR1 puts the page on show into /tmp/dsp-shot.ppm.
@@ -463,6 +464,9 @@ int main(int argc, char **argv)
 	recomp::tidy();
 	if (recomp::get("app.version") != DEADSTATION_APP_VERSION)
 		recomp::set("app.version", DEADSTATION_APP_VERSION);
+	// a recomp module opens the Vulkan driver Deadstation Portable does (an H700 has no Vulkan loader of its own)
+	if (const std::string driver = device::vulkanDriver(); !driver.empty())
+		setenv("DEADSTATION_PORTABLE_VULKAN_DRIVER", driver.c_str(), 1);
 	recomp::runChosen(game, menu::hostedPages([] {
 		menu::openHostedControls(
 				[] {
