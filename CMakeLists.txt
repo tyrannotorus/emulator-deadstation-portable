@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 # Deadstation Portable: PPSSPP's emulation (core/) for NextUI's aarch64 handhelds: the TrimUI Brick (tg5040) and the Anbernic
 # H700 ones (h700), one binary for both (core/deadstation/device.h). Build with shell/brick/build.sh, which passes
 # ui/toolchain/tg5040.cmake as the toolchain file; the H700's Vulkan driver with shell/h700/build.sh.
-project(deadstation-portable VERSION 1.3.2 LANGUAGES C CXX ASM)
+project(deadstation-portable VERSION 1.4.0 LANGUAGES C CXX ASM)
 
 # The Brick's four Cortex-A53 are r0p4 (/proc/cpuinfo): Arm's errata 835769 (multiply-accumulate, fixed by the compiler)
 # and 843419 (ADRP at a page's end, fixed by the linker) apply to them.
