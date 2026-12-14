@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cstdint>
 
 #include <map>
@@ -830,7 +831,7 @@ void VulkanRenderManager::EndCurRenderStep() {
 	// from memory into the tile buffers.
 	// Deadstation Portable: and so with depth and stencil, and with a run of leading draws (strips: LEGO Indiana Jones clears its
 	// 1024x832 scene in 16 and copies it to the screen in 18; the loads were 8.8 MB a frame).
-	if (!curRenderArea_.Empty() && curWidth_ > 32 && curHeight_ > 32) {
+	if (curRenderArea_.HasPixels() && curWidth_ > 32 && curHeight_ > 32) {
 		VKRRenderPassLoadAction *loads[3] = { &curRenderStep_->render.colorLoad, &curRenderStep_->render.depthLoad, &curRenderStep_->render.stencilLoad };
 		for (int i = 0; i < 3; i++) {
 			if (*loads[i] == VKRRenderPassLoadAction::KEEP && overwritten_[i].Covers(curRenderArea_))
@@ -902,8 +903,13 @@ void VulkanRenderManager::EndCurRenderStep() {
 	pipelinesToCheck_.clear();
 
 	// We don't do this optimization for very small targets, probably not worth it.
-	if (!curRenderArea_.Empty() && (curWidth_ > 32 && curHeight_ > 32)) {
+	if (curRenderArea_.HasPixels() && (curWidth_ > 32 && curHeight_ > 32)) {
 		curRenderStep_->render.renderArea = curRenderArea_.ToVkRect2D();
+	} else if (!curRenderArea_.Empty() && (curWidth_ > 32 && curHeight_ > 32)) {
+		// Deadstation Portable: the pass's draws touch no pixel. A render area holds at least one (Vulkan): one inside the target, at
+		// the draws' corner. A 0x0 area made Mali's fragment job fault (H700: device lost).
+		curRenderStep_->render.renderArea.offset = { std::clamp(curRenderArea_.x1, 0, curWidth_ - 1), std::clamp(curRenderArea_.y1, 0, curHeight_ - 1) };
+		curRenderStep_->render.renderArea.extent = { 1, 1 };
 	} else {
 		curRenderStep_->render.renderArea.offset = {};
 		curRenderStep_->render.renderArea.extent = { (uint32_t)curWidth_, (uint32_t)curHeight_ };

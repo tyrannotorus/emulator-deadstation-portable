@@ -53,6 +53,11 @@ struct BoundingRect {
 		return x2 < 0;
 	}
 
+	// Deadstation Portable: draws that touch no pixel (an empty scissor, or bounds outside it) add a rectangle without any
+	bool HasPixels() const {
+		return x2 > x1 && y2 > y1;
+	}
+
 	void SetRect(int x, int y, int width, int height) {
 		x1 = x;
 		y1 = y;
