@@ -6,7 +6,7 @@ A performance-focused PSP emulator, originally based on [PPSSPP](https://github.
 <img width="960" height="720" alt="sc_20261109_082322" src="https://github.com/user-attachments/assets/f8b59e53-77ba-401b-ad9b-2f451665250c" />
 
 # Features
-- Many games play well or close to full speed on the TrimUI Brick/Hammer.
+- Many games play well, at or close to full speed.
 - USB-C / Bluetooth device-to-device co-op play.
 - In-app Recomp store for game mods
 
