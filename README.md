@@ -1,5 +1,5 @@
 # Deadstation Portable
-A performance-focused PSP emulator supporting local multiplayer and downloadable recomp modules.
+A performance-focused PSP emulator, originally based on [PPSSPP](https://github.com/hrydgard/ppsspp), for Trimui Brick/Hammer and Anbernic H700 devices, with local multiplayer and downloadable recomp modules.
 
 <img width="960" height="720" alt="sc_20261109_082630" src="https://github.com/user-attachments/assets/f73a171f-ff65-4217-b7a4-255ae22649a3" />
 <img width="960" height="720" alt="sc_20261109_082440" src="https://github.com/user-attachments/assets/402a6169-83b8-4345-ac6a-4e6eaec61cfa" />
@@ -21,7 +21,7 @@ A performance-focused PSP emulator supporting local multiplayer and downloadable
 3. No PSP firmware or BIOS is needed.
 
 # Credits
-- [PPSSPP](https://github.com/hrydgard/ppsspp): the emulator Deadstation Portable is built from.
+- [PPSSPP](https://github.com/hrydgard/ppsspp): the basis for Deadstation Portable.
 - [malisx2](https://github.com/bmdhacks/malisx2): the Vulkan driver on the H700 handhelds, made for [ARMSX2](https://github.com/ARMSX2/ARMSX2).
 - [Mesa](https://mesa3d.org), through [armsx2-turnip](https://github.com/bmdhacks/armsx2-turnip): the shader compiler and Vulkan runtime malisx2 is built on.
 
