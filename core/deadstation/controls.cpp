@@ -1,17 +1,22 @@
 #include "controls.h"
 #include "dead_ui.h"
 #include "device.h"
+#include "log.h"
 
 #include "Core/HLE/sceCtrl.h"
 
 #include <algorithm>
+#include <cerrno>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
+#include <dirent.h>
 #include <fstream>
 #include <map>
 #include <mutex>
 #include <sys/stat.h>
+#include <unistd.h>
 
 namespace deadstation::controls
 {
@@ -36,10 +41,11 @@ const std::vector<Control> Controls {
 	{ Screenshot, "Screenshot", "Saves a picture of the screen in Screenshots." },
 };
 
-// by position, as the PSP's buttons: the Brick's B (south) is Cross
+// by position, as the PSP's buttons: the Brick's B (south) is Cross. Of the emulator's own, only Swap D-Pad has a control:
+// Save State, Load State and Screenshot have none until the player sets one
 const int Defaults[Count] = {
 	HatUp, HatDown, HatLeft, HatRight, PadB, PadA, PadY, PadX, PadL1, PadR1,
-	PadSelect, PadStart, Axis + AxisR2, PadFn2, PadFn1, None,
+	PadSelect, PadStart, Axis + AxisR2, None, None, None,
 };
 
 int bindings[Count];
@@ -93,18 +99,65 @@ std::string path()
 }
 
 // the game's own: games/<disc id>.controls.cfg, "" without a game
+const std::string GameSuffix = ".controls.cfg";
 std::string gamePath()
 {
-	return options::gameFile(".controls.cfg");
+	return options::gameFile(GameSuffix);
 }
 
-void writeTo(const std::string& file)
+// the controls written beside the file, then in its place (a game's file: its folder made first); false if they can't be
+bool writeTo(const std::string& file)
 {
 	if (file == gamePath())
 		mkdir((recomp::home() + "/games").c_str(), 0755);
-	std::ofstream out(file, std::ios::trunc);
+	const std::string temp = file + ".new";
+	FILE *out = std::fopen(temp.c_str(), "w");
+	if (out == nullptr)
+	{
+		DS_LOG("controls: %s cannot be written: %s", temp.c_str(), strerror(errno));
+		return false;
+	}
 	for (const Control& c : Controls)
-		out << c.name << " = " << bindings[c.function] << "\n";
+		std::fprintf(out, "%s = %d\n", c.name, bindings[c.function]);
+	bool written = std::fflush(out) == 0 && fsync(fileno(out)) == 0;
+	written = std::fclose(out) == 0 && written;
+	if (!written || std::rename(temp.c_str(), file.c_str()) != 0)
+	{
+		DS_LOG("controls: %s cannot be written: %s", file.c_str(), strerror(errno));
+		std::remove(temp.c_str());
+		return false;
+	}
+	return true;
+}
+
+// every game's own controls deleted; false if any can't be
+bool deleteGames()
+{
+	const std::string folder = recomp::home() + "/games";
+	DIR *dir = opendir(folder.c_str());
+	if (dir == nullptr)
+	{
+		if (errno == ENOENT)
+			return true;
+		DS_LOG("controls: %s cannot be read: %s", folder.c_str(), strerror(errno));
+		return false;
+	}
+	std::vector<std::string> files;
+	while (const dirent *entry = readdir(dir))
+	{
+		const std::string name = entry->d_name;
+		if (name.size() > GameSuffix.size() && name.compare(name.size() - GameSuffix.size(), GameSuffix.size(), GameSuffix) == 0)
+			files.push_back(folder + "/" + name);
+	}
+	closedir(dir);
+	bool deleted = true;
+	for (const std::string& file : files)
+		if (std::remove(file.c_str()) != 0)
+		{
+			DS_LOG("controls: %s cannot be deleted: %s", file.c_str(), strerror(errno));
+			deleted = false;
+		}
+	return deleted;
 }
 
 // a change: for the game (without a disc id, the defaults)
@@ -120,11 +173,10 @@ const std::vector<Control>& list()
 	return Controls;
 }
 
-void saveAsDefault()
+bool saveAsDefault()
 {
-	writeTo(path());
-	if (!gamePath().empty())
-		remove(gamePath().c_str());
+	// the games' own only once the default is written: a failed write loses nothing
+	return writeTo(path()) && deleteGames();
 }
 
 void load()

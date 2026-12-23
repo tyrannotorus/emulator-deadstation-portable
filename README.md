@@ -72,7 +72,7 @@ Copy `build-brick/PSP-DEADSTATION-PORTABLE.pak` to the SD card's `Emus/tg5040/` 
 
 ### Controls
 
-MENU opens the menu (`ui/`, `core/deadstation/menu.cpp`): Continue, Save and Load (ten slots, with pictures), Options, Recomp Store and Quit. The Brick's A, B, X and Y are the PSP's Circle, Cross, Triangle and Square; L1 and R1 are L and R. A stick, where there is one (the Brick Pro's, the RG40XXH's left), is the PSP's analog nub; the Brick and the RG SP have none. An H700's pad comes numbered as the Brick's through NextUI's SDL (its L3 and R3 in the Brick's FN1 and FN2). R2 swaps them, as PPSSPP's AxisSwap: the d-pad becomes the nub and the stick the d-pad, remembered for each game. FN2 saves a state, FN1 loads it. Controls remaps them all.
+MENU opens the menu (`ui/`, `core/deadstation/menu.cpp`): Continue, Save and Load (ten slots, with pictures), Options, Recomp Store and Quit. The Brick's A, B, X and Y are the PSP's Circle, Cross, Triangle and Square; L1 and R1 are L and R. A stick, where there is one (the Brick Pro's, the RG40XXH's left), is the PSP's analog nub; the Brick and the RG SP have none. An H700's pad comes numbered as the Brick's through NextUI's SDL (its L3 and R3 in the Brick's FN1 and FN2). R2 swaps them, as PPSSPP's AxisSwap: the d-pad becomes the nub and the stick the d-pad, remembered for each game. Save State, Load State and Screenshot have no button until one is set. Controls remaps them all: A clears a control, and sets an empty one.
 
 ### Licences
 

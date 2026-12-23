@@ -38,7 +38,7 @@ void showStartError(const std::string& what);
 // the pad's presses (events: controls.h's input numbers, pressed or not); done() ends it early (the emulator quitting)
 void firstRunNotice(const std::function<std::vector<std::pair<int, bool>>()>& events, const std::function<bool()>& done);
 
-// the save state slot picked last (FN2/FN1 use it), saved and loaded from outside the menu
+// the save state slot picked last (the Save State and Load State controls use it), saved and loaded from outside the menu
 bool saveSlot();
 bool slotExists();
 bool loadSlot();

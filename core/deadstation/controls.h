@@ -33,8 +33,9 @@ struct Control
 const std::vector<Control>& list();
 
 // the game's own controls (options::gameFile, games/<disc id>.controls.cfg: each change kept there), else the defaults
-// (<home>/controls.cfg, which saveAsDefault() writes from the game's, the game then following them)
-void saveAsDefault();
+// (<home>/controls.cfg, which saveAsDefault() writes from the game's, for every game: each game's own are deleted; false if
+// it can't be written or one of them can't be deleted)
+bool saveAsDefault();
 void load();				// the game's, else the defaults, else the built-in ones
 int binding(Function f);
 std::string inputName(int input);
