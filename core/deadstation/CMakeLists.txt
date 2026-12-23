@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright 2026 tyrannotorus, from Deadstation Portable (built on PPSSPP): https://github.com/tyrannotorus/emulator-deadstation-portable
+#
 # Deadstation Portable's frontend: runs the core on the Brick and the H700 handhelds, drawing through Vulkan to fb0.
 find_package(SDL2 REQUIRED)
 

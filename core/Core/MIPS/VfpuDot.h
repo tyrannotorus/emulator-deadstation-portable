@@ -1,3 +1,7 @@
+// From PPSSPP, changed for Deadstation Portable by tyrannotorus since 2026-11-07: https://github.com/tyrannotorus/emulator-deadstation-portable
+// Changes: Copyright 2026 tyrannotorus
+// The reference version is from PPSSPP's Core/MIPS/MIPSVFPUUtils.cpp: Copyright (c) 2012- PPSSPP Project, GPL 2.0 or later
+//
 // The VFPU's dot product as the PSP computes it (vdot, vmmul with MoreAccurateVMMUL, vtfm, vhdp in the interpreter):
 // products of 24-bit mantissas with 2 extra bits, aligned to the largest exponent with truncation, summed as integers,
 // then rounded to nearest even. Shared by MIPSVFPUUtils.cpp and its test (local/brick/vfpudot-test.cpp), which checks the

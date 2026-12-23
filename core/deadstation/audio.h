@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright 2026 tyrannotorus, from Deadstation Portable (built on PPSSPP): https://github.com/tyrannotorus/emulator-deadstation-portable
+//
 // The PSP's sound to the speaker: the mix goes into a ring, at the rate the game makes it, and SDL's thread takes it from there.
 // Never stretched: a game behind its time leaves the speaker waiting (silence, and an underrun counted), and the ring refills
 // before it plays again. Never scaled: the Brick's volume is the only one.

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright 2026 tyrannotorus, from Deadstation Portable (built on PPSSPP): https://github.com/tyrannotorus/emulator-deadstation-portable
+//
 // Deadstation Portable: the GE command loop, GPUCommonHW::FastRunLoop's, in hand-written ARM64.
 //
 // void GeRunLoop(const GeLoopArgs *args)

@@ -1,3 +1,6 @@
+// From PPSSPP, changed for Deadstation Portable by tyrannotorus since 2026-11-07: https://github.com/tyrannotorus/emulator-deadstation-portable
+// Changes: Copyright 2026 tyrannotorus
+//
 // Copyright (c) 2016- PPSSPP Project.
 
 // This program is free software: you can redistribute it and/or modify

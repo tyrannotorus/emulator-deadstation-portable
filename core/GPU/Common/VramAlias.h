@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright 2026 tyrannotorus, from Deadstation Portable (built on PPSSPP): https://github.com/tyrannotorus/emulator-deadstation-portable
+//
 // Textures on their way into VRAM. Games keep their textures in RAM and block-transfer each one into a scratch area of VRAM just
 // before drawing with it: God of War, 350 times a frame, 1.5 MB, each then hashed where it landed. While a list runs, nothing can
 // tell a transfer from RAM has not happened yet if whoever reads the destination reads the source instead. So those transfers are

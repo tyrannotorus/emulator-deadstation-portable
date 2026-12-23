@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright 2026 tyrannotorus, from Deadstation Portable (built on PPSSPP): https://github.com/tyrannotorus/emulator-deadstation-portable
+//
 // The handheld's controls (the Brick's trimui_inputd Xbox 360 pad, an H700's ANBERNIC-keys, through SDL's joystick API, which
 // numbers both alike) and what each does: the PSP's buttons and the emulator's own functions, remapped in Options > Controls
 // and kept in <home>/controls.cfg. MENU is always the menu. A stick, where there is one (the Brick Pro's, the RG40XXH's

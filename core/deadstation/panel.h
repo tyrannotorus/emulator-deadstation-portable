@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright 2026 tyrannotorus, from Deadstation Portable (built on PPSSPP): https://github.com/tyrannotorus/emulator-deadstation-portable
+//
 // The screen of the Brick and of the H700 handhelds (device.h). VK_KHR_display tears on the Brick and the H700 has no DRM
 // at all, so Vulkan renders straight into /dev/fb0: its memory is imported as a dma-buf (Allwinner's FBIOGET_DMABUF, on
 // both) and its pages are linear BGRA8 render targets. A thread pans to each frame once its fence signals

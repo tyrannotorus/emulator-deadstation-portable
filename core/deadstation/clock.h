@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright 2026 tyrannotorus, from Deadstation Portable (built on PPSSPP): https://github.com/tyrannotorus/emulator-deadstation-portable
 #pragma once
 
 // The Brick's CPU clock while a game runs: Options' CPU Freq. 1.8GHz (the default) holds it at the top of NextUI's Auto range

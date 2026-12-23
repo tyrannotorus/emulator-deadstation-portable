@@ -1,3 +1,5 @@
+// From PPSSPP, changed for Deadstation Portable by tyrannotorus since 2026-11-09: https://github.com/tyrannotorus/emulator-deadstation-portable
+// Changes: Copyright 2026 tyrannotorus
 #pragma once
 
 // These are useful on JIT-less platforms - they don't beat the jitted vertex decoders by much, but they

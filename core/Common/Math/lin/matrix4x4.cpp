@@ -1,3 +1,4 @@
+// From PPSSPP, changed for Deadstation Portable by tyrannotorus since 2026-11-07: https://github.com/tyrannotorus/emulator-deadstation-portable
 #include "Common/Math/lin/matrix4x4.h"
 
 #include <cstdio>

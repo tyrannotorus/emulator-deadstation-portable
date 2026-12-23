@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright 2026 tyrannotorus, from Deadstation Portable (built on PPSSPP): https://github.com/tyrannotorus/emulator-deadstation-portable
+//
 // The player's settings, as Options shows them (ui/options/psp.cpp, and the game's own ones) and the files keep them, into what
 // the emulation reads (g_Config): the game's own values, else the defaults (options.h, game()).
 #pragma once

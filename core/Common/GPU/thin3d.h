@@ -1,3 +1,5 @@
+// From PPSSPP, changed for Deadstation Portable by tyrannotorus since 2026-11-07: https://github.com/tyrannotorus/emulator-deadstation-portable
+//
 // Very thin API wrapper, suitable for porting UI code (like the native/ui framework) and similar but not real rendering.
 // Does not involve context creation etc, that should be handled separately - only does drawing.
 

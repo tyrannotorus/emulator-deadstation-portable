@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright 2026 tyrannotorus, from Deadstation Portable (built on PPSSPP): https://github.com/tyrannotorus/emulator-deadstation-portable
 #include <sys/resource.h>
 #include "jitcache.h"
 #include "Core/ELF/ParamSFO.h"

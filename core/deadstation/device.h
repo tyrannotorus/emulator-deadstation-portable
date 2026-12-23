@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright 2026 tyrannotorus, from Deadstation Portable (built on PPSSPP): https://github.com/tyrannotorus/emulator-deadstation-portable
+//
 // The handheld Deadstation Portable runs on, from NextUI's $PLATFORM: the TrimUI Brick (tg5040) or an Anbernic H700
 // handheld (h700: the RG40XXH, the RG SP). The one binary serves both; what differs is asked here.
 #pragma once

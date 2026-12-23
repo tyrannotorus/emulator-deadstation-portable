@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright 2026 tyrannotorus, from Deadstation Portable (built on PPSSPP): https://github.com/tyrannotorus/emulator-deadstation-portable
+//
 // Deadstation Portable: Execute_Prim's lookahead (the commands after a PRIM, read on from it) in hand-written ARM64. Upstream's C++
 // loop is the rule it keeps (draws merged and queued, state words kept, the GE time charged); a command it doesn't take goes back to
 // Execute_Prim untouched (PrimLoop: s->src at it; s->bail where the lookahead ends). Field offsets come from the compiler (offsetof).

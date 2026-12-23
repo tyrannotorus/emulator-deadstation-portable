@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright 2026 tyrannotorus, from Deadstation Portable (built on PPSSPP): https://github.com/tyrannotorus/emulator-deadstation-portable
+//
 // Save states: the emulation's, compressed, in ten slots per game: <home>/<game>.state (slot 1), <game>_N.state
 // (slot N + 1), <game> being the file NextUI started (its name without its extension), each with the game's picture when it
 // was saved in <that>.pic. Between frames only.

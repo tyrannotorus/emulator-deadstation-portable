@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright 2026 tyrannotorus, from Deadstation Portable (built on PPSSPP): https://github.com/tyrannotorus/emulator-deadstation-portable
+//
 // The in-game menu (MENU button), styled after NextUI's minarch: Continue, Save, Load, Options, Recomp Store, Quit,
 // as in Deadcast and Deadstation 1. Drawn on the CPU by the shared menu library (ui/src/ui.h), shown through the panel's
 // pictures (fb0 in NextUI's mode). The game is held while it is open; everything runs on the main thread, where the

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright 2026 tyrannotorus, from Deadstation Portable (built on PPSSPP): https://github.com/tyrannotorus/emulator-deadstation-portable
+//
 // Deadstation Portable: vertex decoders in hand-written ARM64, for formats the JIT's step-by-step code decodes slowly.
 //
 // T: u16  N: s8  P: float (20 bytes in; 24 out: uv float2 at 0, normal s8 x3 + 0 at 8, position float3 at 12). Two vertices a

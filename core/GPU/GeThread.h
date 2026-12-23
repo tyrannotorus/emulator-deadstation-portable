@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright 2026 tyrannotorus, from Deadstation Portable (built on PPSSPP): https://github.com/tyrannotorus/emulator-deadstation-portable
+//
 // The GE on a core of its own. The game's CPU thread and the GE overlap, as they do on a PSP: display lists run here, in order
 // with everything else posted, and this thread owns the host frame. The CPU thread waits only where the game can see the GE:
 // the sceGe calls that read its state, a list with a handler for its interrupts, and memory operations the GE has to look at.
